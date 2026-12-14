@@ -171,7 +171,7 @@ export function createCommonUI({
         card.append(heading, list);
         dialog.append(card);
       }
-      dialog.insertAdjacentHTML('beforeend', button('restart', '다시 체험하기') + button('home', '메인으로 돌아가기'));
+      dialog.insertAdjacentHTML('beforeend', button('confirm-restart', '처음부터 다시 시작하기', 'restart', true) + button('result-home', '메인화면으로 돌아가기', 'home'));
     } else {
       dialog.insertAdjacentHTML('beforeend', '<p>현재 체험 진행이 초기화됩니다.</p>' + button('confirm-' + next, '확인') + button('back', '취소'));
     }

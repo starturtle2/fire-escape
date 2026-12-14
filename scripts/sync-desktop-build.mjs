@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 const desktop = 'desktop';
 const pages = 'docs';
 const sourceHTML = fs.readFileSync(path.join(desktop, 'fire-escape.html'), 'utf8');
-const script = sourceHTML.match(/src="\/(assets\/[^"]+\.js)"/)?.[1];
+const script = sourceHTML.match(/src="\/(assets\/[^"]+\.js)(?:\?v=[a-f0-9]+)?"/)?.[1];
 const styles = sourceHTML.match(/href="\/(assets\/[^"]+\.css)"/)?.[1];
 if (!script || !styles) throw Error('Desktop entry assets missing.');
 
@@ -17,7 +17,8 @@ const updated = original.replace(modelLoad, 'loadDesktopSchool($1,$2.href,$4)')
   .replace(/new URL\("\/assets\//g, 'new URL("./')
   .replace('location.assign("./")', 'location.assign("./school.html")');
 const entries = [...original.matchAll(/new URL\("\/(assets\/[^"]+)",import\.meta\.url\)/g)].map(match => match[1]);
-const bundle = script.replace(/\.js$/, '-pages.js');
+const version = createHash('sha256').update(updated).digest('hex').slice(0, 12);
+const bundle = 'assets/fire-escape-pages-' + version + '.js';
 fs.copyFileSync(path.join(desktop, styles), path.join(pages, styles));
 for (const asset of entries) fs.copyFileSync(path.join(desktop, asset), path.join(pages, asset));
 fs.writeFileSync(path.join(pages, bundle), 'import {loadPackedModel as loadDesktopSchool} from "./desktop-school-loader.js";\n' + updated);
@@ -28,13 +29,13 @@ const packedLoader = fs.readFileSync('src/explore/loadPackedModel.js', 'utf8')
   .replace('./model-decode.worker.js', './' + hashedWorker);
 fs.writeFileSync(path.join(pages, 'assets/desktop-school-loader.js'), packedLoader);
 
-const deployedHTML = sourceHTML.replace('/' + script, './' + bundle)
+const deployedHTML = sourceHTML.replace(/src="\/assets\/[^"]+\.js(?:\?v=[a-f0-9]+)?"/, 'src="./' + bundle + '"')
   .replace('/' + styles, './' + styles)
   .replace('href="./">학교 탐색으로', 'href="./school.html">학교 탐색으로');
 const school = path.join(pages, 'school.html');
 const index = path.join(pages, 'index.html');
 const priorIndex = fs.readFileSync(index, 'utf8');
-if (!priorIndex.includes(bundle)) fs.writeFileSync(school, priorIndex);
+if (priorIndex.includes('id="pc"')) fs.writeFileSync(school, priorIndex);
 if (!fs.existsSync(school)) throw Error('School exploration page missing.');
 for (const name of ['fire-escape.html', 'index.html'])
   fs.writeFileSync(path.join(pages, name), deployedHTML);
