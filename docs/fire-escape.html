@@ -7,77 +7,73 @@
   <title>화재 대피 시뮬레이션</title>
   <script type="module" crossorigin src="./assets/fire-escape-BtRHRrI1-pages.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/fire-escape-B7OPoUrq.css">
-  <style>
-    #menu {
-      inset: 0; padding: 24px; display: flex; align-items: center; justify-content: center;
-      background: rgba(8,12,17,.58); font-family: "Noto Sans KR", system-ui, sans-serif;
-    }
-    #menu[hidden], #menu [hidden] { display: none !important; }
-    #menu .menu-content { width: min(300px,100%); text-align: center; }
-    #menu button, #menu a {
-      display: block; margin: auto; min-width: min(180px,100%); padding: 17px 36px;
-      border: 1px solid #ffffff70; border-radius: 6px; background: rgba(20,25,32,.72);
-      color: white; font: 500 17px/24px "Noto Sans KR",system-ui,sans-serif;
-      letter-spacing: .03em; transition: background .2s; cursor: pointer;
-    }
-    #menu button:disabled { opacity: .52; cursor: wait; }
-    #menu button:enabled:hover, #menu a:hover { background: rgba(50,58,68,.86); }
-    #loading { margin-top: 22px; }
-    #menu .progress-track { height: 2px; background: #a0b3a52e; overflow: hidden; }
-    #progress { height: 100%; width: 0; background: #d4d8dd; transition: width .2s; }
-    #load-status { margin: 8px 0; color: #d4d8dd; font-size: 12px; line-height: 1.8; }
-    #menu #secondary > * { margin-top: 8px; font-size: 14px; padding: 7px; }
-  </style>
 </head>
 <body>
   <canvas id="scene" aria-label="학교 내부 3D 탐색 화면"></canvas>
   <main id="menu">
-    <div class="menu-content">
+    <div class="start-card">
+      <h1>화재 대피</h1>
+      <p id="load-status" role="status">학교 공간을 불러오는 중…</p>
       <button id="start" disabled>시작하기</button>
-      <div id="loading" role="status">
-        <div class="progress-track"><div id="progress"></div></div>
-        <p id="load-status">학교 공간을 불러오는 중…</p>
-      </div>
-      <div id="secondary" hidden>
-        <button id="restart" hidden>처음부터</button>
-        <button id="fullscreen">전체 화면</button>
-        <a href="./school.html">학교 탐색으로</a>
-      </div>
+      <button id="restart" hidden>처음부터</button>
+      <button id="fullscreen">전체 화면</button>
+      <a href="./school.html">학교 탐색으로</a>
     </div>
-  </main>
+  </main>
+  <style id="launch-style">
+    #menu.launch { background: rgba(8,12,17,.58); padding: 24px; }
+    #menu.launch .start-card {
+      display: flex; flex-direction: column; align-items: center;
+      width: min(300px,100%); padding: 0; background: none;
+    }
+    #menu.launch .start-card > :not(#start):not(#load-status) { display: none; }
+    #menu.launch #start {
+      order: -1; margin: 0; width: min(180px,100%); height: 60px; padding: 0;
+      border: 1px solid #ffffff70; border-radius: 6px; color: white;
+      font: 500 17px/24px system-ui,sans-serif; letter-spacing: .03em;
+      background: rgba(20,25,32,.72); transition: background .2s;
+    }
+    #menu.launch #start:disabled { opacity: .52; cursor: wait; }
+    #menu.launch #start:enabled:hover { background: rgba(50,58,68,.86); filter: none; }
+    #menu.launch #load-status { display: none; }
+    #menu.launch:has(#start:disabled) #load-status {
+      display: block; width: 100%; min-height: 0; margin: 22px 0 8px;
+      font: 400 12px/1.8 system-ui,sans-serif; color: #d4d8dd;
+    }
+    #menu.launch #load-status::before {
+      content: ""; display: block; height: 2px; margin-bottom: 8px;
+      background: linear-gradient(#d4d8dd,#d4d8dd) left / var(--loaded,5%) 100% no-repeat, #a0b3a52e;
+      transition: background-size .2s;
+    }
+  </style>
   <script>
     (() => {
+      const menu = document.getElementById('menu');
       const start = document.getElementById('start');
       const status = document.getElementById('load-status');
-      const loading = document.getElementById('loading');
-      const bar = document.getElementById('progress');
-      const secondary = document.getElementById('secondary');
-      function update() {
-        const message = status.textContent;
-        const failed = message.includes('못했습니다');
-        const resume = !document.getElementById('restart').hidden;
-        secondary.hidden = !resume && !failed;
-        loading.hidden = !start.disabled && !resume && !failed;
-        bar.parentElement.hidden = failed || resume;
-        if (loading.hidden || resume || failed) return;
-        const percent = message.match(/(\d+)%/);
-        let value = 5;
-        if (percent) value += Number(percent[1]) * .7;
-        if (message.includes('압축 해제')) value = 75;
-        if (message.includes('충돌')) {
-          value = 82;
-          const label = '벽·바닥 충돌과 문을 연결하는 중…';
-          if (message !== label) status.textContent = label;
-        }
-        if (message.includes('조명')) value = 95;
-        bar.style.width = value + '%';
+      const script = document.currentScript;
+      const style = document.getElementById('launch-style');
+      function restoreMenu() {
+        observer.disconnect();
+        start.removeEventListener('click', restoreMenu);
+        menu.classList.remove('launch');
+        if (!menu.className) menu.removeAttribute('class');
+        style.remove();
+        script.remove();
       }
-      const observer = new MutationObserver(update);
+      const observer = new MutationObserver(() => {
+        const text = status.textContent;
+        if (text.includes('못했습니다')) return restoreMenu();
+        const percent = text.match(/(\d+)%/);
+        const value = percent ? 5 + Number(percent[1]) * .7 :
+          text.includes('조명') ? 95 : text.includes('충돌') ? 82 : text.includes('압축 해제') ? 75 : 5;
+        style.sheet.cssRules[0].style.setProperty('--loaded', value + '%');
+        if (text === '학교의 문과 충돌을 연결하는 중…') status.textContent = '벽·바닥 충돌과 문을 연결하는 중…';
+      });
+      menu.classList.add('launch');
       observer.observe(status, {childList:true, subtree:true, characterData:true});
-      observer.observe(start, {attributes:true, attributeFilter:['disabled']});
-      observer.observe(document.getElementById('restart'), {attributes:true, attributeFilter:['hidden']});
-      update();
+      start.addEventListener('click', restoreMenu);
     })();
-  </script>
+  </script>
 </body>
 </html>
