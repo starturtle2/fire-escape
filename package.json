@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node scripts/sync-desktop-build.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

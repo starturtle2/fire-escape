@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파이 목소리 미리보기</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;background:#fbf6ef;color:#302922;margin:0}
+main{max-width:34rem;padding:1.5rem;margin:auto}
+fieldset{border:1px solid #e2d5ca;border-radius:12px;margin:0 0 1rem;padding:.75rem 1rem;background:white}
+legend{font-weight:650} button{font:inherit;background:#fff4e8;border:1px solid #dcc6b6;border-radius:8px;padding:.4rem .65rem;margin:.15rem;color:inherit}
+a{color:#713d2e} [aria-pressed=true]{background:#f3cbbd}
+</style>
+<main>
+<h1>파이 목소리 미리보기</h1>
+<p><a href="./fire-escape.html">화재 대피 게임 열기</a></p>
+<fieldset><legend>일반 안내</legend><button data-line="belonging">가방 안내</button><button data-line="stairs">계단 안내</button></fieldset>
+<fieldset><legend>칭찬</legend><button data-line="praise">신고를 마친 뒤</button></fieldset>
+<fieldset><legend>오답 및 경고</legend><button data-line="route">잘못된 방향</button><button data-line="elevator">엘리베이터 선택</button></fieldset>
+<fieldset><legend>긴급 대피</legend><button data-line="classroom">화재경보 직후</button><button data-line="smoke">짙은 연기</button></fieldset>
+<audio controls preload="none" aria-label="파이 음성 재생"></audio>
+<p role="status"></p>
+</main>
+<script>
+const audio=document.querySelector('audio'), status=document.querySelector('[role=status]');
+for(const button of document.querySelectorAll('button'))button.addEventListener('click',()=>{
+  for(const item of document.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button));
+  audio.src='./audio/fire-pai-'+button.dataset.line+'.wav';
+  status.textContent=button.textContent;
+  audio.play().catch(()=>{status.textContent='재생 버튼을 눌러 주세요.';});
+});
+</script>
+</html>
