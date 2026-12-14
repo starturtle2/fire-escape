@@ -1,0 +1,1 @@
+{"encoding":"brotli","modelBytes":189289588,"compressedBytes":59831375,"sha256":"77ccac30cee1f459cce961d2e3d8351068278d1561b96c63a7387bba21780c8e","parts":[{"file":"model-01.bin","bytes":20000000},{"file":"model-02.bin","bytes":20000000},{"file":"model-03.bin","bytes":19831375}]}
