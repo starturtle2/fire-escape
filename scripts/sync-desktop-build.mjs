@@ -30,7 +30,7 @@ fs.writeFileSync(path.join(pages, 'assets/desktop-school-loader.js'), packedLoad
 
 const deployedHTML = sourceHTML.replace('/' + script, './' + bundle)
   .replace('/' + styles, './' + styles)
-  .replace('href="./">학교 탐색으로', 'href="./school.html">학교 탐색으로');
+  .replace('href="./">', 'href="./school.html">');
 const school = path.join(pages, 'school.html');
 const index = path.join(pages, 'index.html');
 const priorIndex = fs.readFileSync(index, 'utf8');
