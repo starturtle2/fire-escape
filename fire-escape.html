@@ -6,71 +6,77 @@
   <meta name="theme-color" content="#251819">
   <title>화재 대피 시뮬레이션</title>
   <style>
-    /* DSD2-HIXBOX common-ui tokens scoped to the launch menu. */
     #menu {
-      --hix-brand: #f2eee6;
-      --hix-highlight: #fffdf7;
-      --hix-pastel: color-mix(in srgb, var(--hix-accent) 28%, var(--hix-highlight));
-      --hix-accent-ink: color-mix(in srgb, var(--hix-accent) 29%, #202c36);
-      --hix-blur: blur(6px) saturate(.88);
-      --hix-text: #202c36;
-      --hix-muted: #4f5861;
-      --hix-panel: rgb(255 251 242 / 68%);
-      --hix-edge: clamp(12px, 3vw, 24px);
-      --hix-radius: 24px 22px 26px 20px;
-      --hix-border: 1px solid rgb(255 255 255 / 64%);
-      --hix-shadow: inset 0 1px 2px #fff9, inset 0 -2px 5px #88785413, 0 8px 22px #17242c25;
-      font-family: Pretendard, system-ui, sans-serif;
-      --hix-accent: #F07865;
-      color: var(--hix-text);
-      background: radial-gradient(ellipse at top, #ffd6bf36, transparent 65%), rgb(0 0 0 / 50%);
-      backdrop-filter: blur(4px);
-      padding: var(--hix-edge);
-      overflow: auto;
+      inset: 0; padding: 24px; display: flex; align-items: center; justify-content: center;
+      background: rgba(8,12,17,.58); font-family: "Noto Sans KR", system-ui, sans-serif;
     }
     #menu[hidden], #menu [hidden] { display: none !important; }
-    #menu .start-card {
-      display: grid; gap: 10px; width: min(420px, 100%); box-sizing: border-box;
-      padding: clamp(16px, 4vw, 26px); text-align: left;
-      background: linear-gradient(145deg, #fff6, transparent 55%), #fffaf0c9;
-      border: var(--hix-border); border-radius: var(--hix-radius);
-      box-shadow: var(--hix-shadow); backdrop-filter: var(--hix-blur);
+    #menu .menu-content { width: min(300px,100%); text-align: center; }
+    #menu button, #menu a {
+      display: block; margin: auto; min-width: min(180px,100%); padding: 17px 36px;
+      border: 1px solid #ffffff70; border-radius: 6px; background: rgba(20,25,32,.72);
+      color: white; font: 500 17px/24px "Noto Sans KR",system-ui,sans-serif;
+      letter-spacing: .03em; transition: background .2s; cursor: pointer;
     }
-    #menu h1 { display: flex; align-items: center; gap: 12px; margin: 0;
-      font-size: clamp(1.35rem, 4vw, 1.75rem); font-weight: 780; letter-spacing: -.035em; }
-    #menu h1 svg { background: radial-gradient(at 26% 16%, #fffcf3, var(--hix-pastel) 58%, #efa797);
-      padding: 10px; box-sizing: border-box; width: 46px; height: 46px;
-      border-radius: 19px 24px 18px 23px; box-shadow: var(--hix-shadow); }
-    #menu p { color: var(--hix-muted); margin: 2px 0 7px; line-height: 1.45; min-height: 0; }
-    #menu :is(button,a) {
-      display: flex; align-items: center; gap: 11px; padding: 11px 16px; margin: 0;
-      box-sizing: border-box; min-height: 46px; font: inherit; font-weight: 650;
-      border: var(--hix-border); border-radius: 16px; box-shadow: var(--hix-shadow);
-      background: linear-gradient(165deg, #fff9, #e9e1d260); color: var(--hix-text);
-    }
-    #menu svg { width: 21px; height: 21px; fill: none; stroke: var(--hix-accent-ink);
-      stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-    #menu :is(button:enabled,a):hover { background: var(--hix-brand); filter: none; }
-    #menu #start { justify-content: center; color: #101b23; font-weight: 800;
-      background: linear-gradient(165deg, var(--hix-pastel), var(--hix-accent));
-      border-color: transparent; box-shadow: 0 4px 16px #f078652e; }
-    #menu #start:enabled:hover { background: color-mix(in srgb, var(--hix-accent) 82%, white); }
-    #menu #start:disabled { opacity: .62; cursor: wait; }
-    #menu :focus-visible { outline: 3px solid var(--hix-accent-ink); outline-offset: 2px; }
+    #menu button:disabled { opacity: .52; cursor: wait; }
+    #menu button:enabled:hover, #menu a:hover { background: rgba(50,58,68,.86); }
+    #loading { margin-top: 22px; }
+    #menu .progress-track { height: 2px; background: #a0b3a52e; overflow: hidden; }
+    #progress { height: 100%; width: 0; background: #d4d8dd; transition: width .2s; }
+    #load-status { margin: 8px 0; color: #d4d8dd; font-size: 12px; line-height: 1.8; }
+    #menu #secondary > * { margin-top: 8px; font-size: 14px; padding: 7px; }
   </style>
 </head>
 <body>
   <canvas id="scene" aria-label="학교 내부 3D 탐색 화면"></canvas>
   <main id="menu">
-    <div class="start-card">
-      <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a8 8 0 0 1-8-8c0-3 2-6 4-8 0 3 1 4 2 4 2-2 3-5 2-8 5 3 8 8 8 12a8 8 0 0 1-8 8ZM9 19c0-2 2-3 3-6 2 2 3 4 3 6a3 3 0 0 1-6 0Z"/></svg>화재 대피</h1>
-      <p id="load-status" role="status">학교 공간을 불러오는 중…</p>
-      <button id="start" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg>시작하기</button>
-      <button id="restart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.5 11a8 8 0 1 1 1 6"/></svg>처음부터</button>
-      <button id="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>전체 화면</button>
-      <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>학교 탐색으로</a>
+    <div class="menu-content">
+      <button id="start" disabled>시작하기</button>
+      <div id="loading" role="status">
+        <div class="progress-track"><div id="progress"></div></div>
+        <p id="load-status">학교 공간을 불러오는 중…</p>
+      </div>
+      <div id="secondary" hidden>
+        <button id="restart" hidden>처음부터</button>
+        <button id="fullscreen">전체 화면</button>
+        <a href="./">학교 탐색으로</a>
+      </div>
     </div>
   </main>
+  <script>
+    (() => {
+      const start = document.getElementById('start');
+      const status = document.getElementById('load-status');
+      const loading = document.getElementById('loading');
+      const bar = document.getElementById('progress');
+      const secondary = document.getElementById('secondary');
+      function update() {
+        const message = status.textContent;
+        const failed = message.includes('못했습니다');
+        const resume = !document.getElementById('restart').hidden;
+        secondary.hidden = !resume && !failed;
+        loading.hidden = !start.disabled && !resume && !failed;
+        bar.parentElement.hidden = failed || resume;
+        if (loading.hidden || resume || failed) return;
+        const percent = message.match(/(\d+)%/);
+        let value = 5;
+        if (percent) value += Number(percent[1]) * .7;
+        if (message.includes('압축 해제')) value = 75;
+        if (message.includes('충돌')) {
+          value = 82;
+          const label = '벽·바닥 충돌과 문을 연결하는 중…';
+          if (message !== label) status.textContent = label;
+        }
+        if (message.includes('조명')) value = 95;
+        bar.style.width = value + '%';
+      }
+      const observer = new MutationObserver(update);
+      observer.observe(status, {childList:true, subtree:true, characterData:true});
+      observer.observe(start, {attributes:true, attributeFilter:['disabled']});
+      observer.observe(document.getElementById('restart'), {attributes:true, attributeFilter:['hidden']});
+      update();
+    })();
+  </script>
   <script type="module" src="/src/story/FireEscapeMain.js"></script>
 </body>
 </html>
