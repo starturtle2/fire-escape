@@ -145,8 +145,8 @@ export function createCommonUI({
         list.append(item);
       }
       dialog.append(list);
-      dialog.insertAdjacentHTML('beforeend', button('resume', '계속 둘러보기', 'resume', true)
-        + button('restart', '다시 체험하기'));
+      dialog.insertAdjacentHTML('beforeend', button('confirm-restart', '처음부터 다시 시작하기', 'restart', true)
+        + button('result-home', '메인화면으로 돌아가기', 'home'));
     } else if (next === 'result') {
       const stars = document.createElement('div');
       stars.className = 'hix-stars';
@@ -207,6 +207,7 @@ export function createCommonUI({
     }
     if (action === 'confirm-restart' || (action === 'restart-after-game-over' && page === 'gameOver')) onRestart?.();
     if (action === 'confirm-home') onHome?.(back);
+    if (action === 'result-home' && page === 'result') onHome?.('result');
   });
   dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
 
