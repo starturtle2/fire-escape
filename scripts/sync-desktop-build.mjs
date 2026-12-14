@@ -14,14 +14,20 @@ const original = fs.readFileSync(path.join(desktop, script), 'utf8');
 const modelLoad = /([\w$]+)\.loadAsync\(new URL\("render\.glb",([\w$]+)\)\.href,([\w$]+)=>\{\3\.lengthComputable&&([\w$]+)\("학교 모델을 불러오는 중 · "\+Math\.round\(100\*\3\.loaded\/\3\.total\)\+"%"\)\}\)/;
 if (!modelLoad.test(original)) throw Error('Desktop model loader was not recognized.');
 const updated = original.replace(modelLoad, 'loadDesktopSchool($1,$2.href,$4)')
-  .replace(/new URL\("\/assets\//g, 'new URL("./')
-  .replace('location.assign("./")', 'location.assign("./school.html")');
+  .replace(/new URL\("\/assets\//g, 'new URL("./');
 const entries = [...original.matchAll(/new URL\("\/(assets\/[^"]+)",import\.meta\.url\)/g)].map(match => match[1]);
 const version = createHash('sha256').update(updated).digest('hex').slice(0, 12);
 const bundle = 'assets/fire-escape-pages-' + version + '.js';
 fs.copyFileSync(path.join(desktop, styles), path.join(pages, styles));
 for (const asset of entries) fs.copyFileSync(path.join(desktop, asset), path.join(pages, asset));
 fs.writeFileSync(path.join(pages, bundle), 'import {loadPackedModel as loadDesktopSchool} from "./desktop-school-loader.js";\n' + updated);
+
+// Cached Pages entry documents can still request a previous bundle.
+for (const name of fs.readdirSync(path.join(pages, 'assets'))) {
+  if (/^fire-escape-(?:BtRHRrI1-pages|pages-[a-f0-9]{12})[.]js$/.test(name) && name !== path.basename(bundle)) {
+    fs.writeFileSync(path.join(pages, 'assets', name), 'import "./' + path.basename(bundle) + '";\n');
+  }
+}
 
 const hashedWorker = fs.readdirSync(path.join(pages, 'assets')).find(name => /^model-decode\.worker-.*\.js$/.test(name));
 if (!hashedWorker) throw Error('School decoder worker missing. Run the Vite build first.');

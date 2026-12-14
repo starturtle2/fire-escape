@@ -85,7 +85,7 @@ async function main() {
       if (locked) ui.hint(null);
     },
     onRestart: reset,
-    onHome: origin => origin === 'result' ? location.assign('https://yugyeong050913.github.io/HITBOX-Re-act/') : location.assign('./'),
+    onHome: () => location.assign('https://yugyeong050913.github.io/HITBOX-Re-act/'),
     onVolume: volume => audio.setVolume(volume),
     evaluate: evaluateFireEscape,
   });

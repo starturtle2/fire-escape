@@ -107,7 +107,7 @@ export function createCommonUI({
     if (next === 'result' && result.title) dialog.firstElementChild.textContent = result.title;
     if (next === 'pause') {
       dialog.insertAdjacentHTML('beforeend', button('resume', '계속하기', 'resume', true) + button('controls', '조작 방법')
-        + button('settings', '설정') + button('restart', '다시 시작') + button('home', '메인으로 돌아가기'));
+        + button('settings', '설정') + button('restart', '다시 시작') + button('home', '메인화면으로 돌아가기'));
     } else if (next === 'controls' || next === 'intro') {
       dialog.append(createControlGuide(extraControls));
       dialog.insertAdjacentHTML('beforeend', next === 'intro'
@@ -146,7 +146,7 @@ export function createCommonUI({
       }
       dialog.append(list);
       dialog.insertAdjacentHTML('beforeend', button('confirm-restart', '처음부터 다시 시작하기', 'restart', true)
-        + button('result-home', '메인화면으로 돌아가기', 'home'));
+        + button('home', '메인화면으로 돌아가기'));
     } else if (next === 'result') {
       const stars = document.createElement('div');
       stars.className = 'hix-stars';
@@ -171,7 +171,7 @@ export function createCommonUI({
         card.append(heading, list);
         dialog.append(card);
       }
-      dialog.insertAdjacentHTML('beforeend', button('confirm-restart', '처음부터 다시 시작하기', 'restart', true) + button('result-home', '메인화면으로 돌아가기', 'home'));
+      dialog.insertAdjacentHTML('beforeend', button('confirm-restart', '처음부터 다시 시작하기', 'restart', true) + button('home', '메인화면으로 돌아가기'));
     } else {
       dialog.insertAdjacentHTML('beforeend', '<p>현재 체험 진행이 초기화됩니다.</p>' + button('confirm-' + next, '확인') + button('back', '취소'));
     }
@@ -201,13 +201,12 @@ export function createCommonUI({
     if (action === 'quiz-result' && page === 'quiz') show('result');
     if (action === 'back') show(back);
     if (action === 'pause') show('pause');
-    if (['settings', 'controls', 'restart', 'home'].includes(action)) {
+    if (['settings', 'controls', 'restart'].includes(action)) {
       back = page === 'result' ? 'result' : 'pause';
       show(action);
     }
     if (action === 'confirm-restart' || (action === 'restart-after-game-over' && page === 'gameOver')) onRestart?.();
-    if (action === 'confirm-home') onHome?.(back);
-    if (action === 'result-home' && page === 'result') onHome?.('result');
+    if (action === 'home') onHome?.();
   });
   dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
 
