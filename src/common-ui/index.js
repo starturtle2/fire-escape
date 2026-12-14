@@ -206,7 +206,7 @@ export function createCommonUI({
       show(action);
     }
     if (action === 'confirm-restart' || (action === 'restart-after-game-over' && page === 'gameOver')) onRestart?.();
-    if (action === 'confirm-home') onHome?.();
+    if (action === 'confirm-home') onHome?.(back);
   });
   dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
 
